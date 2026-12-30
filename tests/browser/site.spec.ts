@@ -82,15 +82,29 @@ test("hidden opportunities are absent from pages, search and the sitemap", async
   request,
 }) => {
   const hidden = [
-    "her2-biparatopic-adc",
-    "atm-inhibitor",
-    "enpp1-inhibitor",
-    "cyp11b2-inhibitor",
+    { id: "her2-biparatopic-adc", name: "HER2 Biparatopic ADC" },
+    { id: "atm-inhibitor", name: "ATM Inhibitor" },
+    { id: "enpp1-inhibitor", name: "ENPP1 Inhibitor" },
+    { id: "cyp11b2-inhibitor", name: "CYP11B2 Inhibitor" },
   ];
-  for (const id of hidden)
+  for (const { id } of hidden)
     expect((await request.get(`/assets/${id}`)).status()).toBe(404);
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const id of hidden) expect(sitemap).not.toContain(`/assets/${id}`);
+  for (const { id } of hidden) expect(sitemap).not.toContain(`/assets/${id}`);
+  await open(page, "/assets");
+  const scripts = (
+    await page.evaluate(() =>
+      performance.getEntriesByType("resource").map((entry) => entry.name),
+    )
+  ).filter((url) => url.endsWith(".js"));
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const url of scripts) {
+    const body = await (await request.get(url)).text();
+    for (const { id, name } of hidden) {
+      expect(body, url).not.toContain(name);
+      expect(body, url).not.toContain(id);
+    }
+  }
   await open(page, "/");
   await expect(page.locator(".editorial-list a")).toHaveCount(3);
   await page.getByRole("button", { name: "Search site", exact: true }).click();
