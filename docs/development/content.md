@@ -15,7 +15,11 @@
 ## Safe content updates
 
 Confirm source information before changing asset stages, claims, deal values, or
-availability. Preserve source PDF filenames so inbound links continue working.
+availability. To take an asset off the site, set `hidden: true` on its record in
+`data/assets.ts`; it then leaves the library, its page, search, and the sitemap.
+Remove the flag to publish it again. Homepage links are typed into
+`src/pages/index.astro`, so update them when a linked asset is hidden.
+Preserve source PDF filenames so inbound links continue working.
 Asset route identifiers should remain stable; changing an identifier
 requires updating links and any redirects.
 

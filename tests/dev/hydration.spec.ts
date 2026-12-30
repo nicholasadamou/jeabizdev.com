@@ -11,8 +11,8 @@ async function verifyIslands(browser: Browser) {
   try {
     await page.goto("http://127.0.0.1:4324/assets");
     await expect(page.locator("astro-island[ssr]")).toHaveCount(0);
-    await expect(page.locator(".library-card")).toHaveCount(9);
-    await page.getByLabel("Search opportunities").fill("CYP11B2");
+    await expect(page.locator(".library-card")).toHaveCount(5);
+    await page.getByLabel("Search opportunities").fill("KAT6");
     await expect(page.locator(".library-card")).toHaveCount(1);
     await page.goto("http://127.0.0.1:4324/contact");
     await expect(page.locator("astro-island[ssr]")).toHaveCount(0);

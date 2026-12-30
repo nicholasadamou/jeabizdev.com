@@ -6,9 +6,11 @@ export interface Asset {
   description: string;
   stage: "Preclinical" | "IND Filing" | "IND Approved" | "Phase 1" | "Phase 3";
   type: "Antibody-Drug Conjugate" | "Small Molecule" | "Biologic" | "Antibody";
+  // Hidden assets keep their record here so removing the flag restores them.
+  hidden?: boolean;
 }
 
-export const assets: Asset[] = [
+const allAssets: Asset[] = [
   {
     id: "dll3-adc",
     name: "DLL3 ADC",
@@ -46,6 +48,7 @@ Addressing a $16.3B+ growing market with high unmet need in SCLC and neuroendocr
   // },
   {
     id: "her2-biparatopic-adc",
+    hidden: true,
     name: "HER2 Biparatopic ADC",
     target: "HER2",
     focus: "Oncology",
@@ -133,6 +136,7 @@ IND-enabling studies; IND filing in November 2025.`,
   // },
   {
     id: "cyp11b2-inhibitor",
+    hidden: true,
     name: "CYP11B2 Inhibitor",
     target: "CYP11B2",
     focus: "Cardiovascular",
@@ -153,6 +157,7 @@ Addresses a $51.6B antihypertensive market with ~10M rHTN patients globally.`,
   },
   {
     id: "enpp1-inhibitor",
+    hidden: true,
     name: "ENPP1 Inhibitor",
     target: "ENPP1",
     focus: "Cardiovascular",
@@ -198,6 +203,7 @@ Outperforms DS-7300a in vitro & in vivo (LUAD, LUSC, EC). Strong dose-dependent 
   },
   {
     id: "atm-inhibitor",
+    hidden: true,
     name: "ATM Inhibitor",
     target: "ATM",
     focus: "Oncology",
@@ -254,3 +260,5 @@ Promising Clinical Development:
 Two pivotal global MRCTs starting Q4 2025; >1000 patients enrolled; launch expected 2027 (China) / 2028 (US/EU).`,
   },
 ];
+
+export const assets: Asset[] = allAssets.filter((asset) => !asset.hidden);

@@ -63,17 +63,41 @@ test("search escape restores focus and no-results state is clear", async ({
 });
 test("asset filters combine and empty state resets", async ({ page }) => {
   await open(page, "/assets");
-  await page
-    .getByRole("button", { name: "Cardiovascular", exact: true })
-    .click();
-  await expect(page.locator(".library-card")).toHaveCount(2);
+  await expect(
+    page.getByRole("button", { name: "Cardiovascular", exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Oncology", exact: true }).click();
+  await expect(page.locator(".library-card")).toHaveCount(5);
   await page.getByLabel("Search opportunities").fill("none");
   await expect(page.getByText("No matching opportunities.")).toBeVisible();
   await page.getByRole("button", { name: "Reset filters" }).click();
-  await expect(page.locator(".library-card")).toHaveCount(9);
+  await expect(page.locator(".library-card")).toHaveCount(5);
   await page.getByRole("combobox", { name: /^Development stage/ }).click();
   await page.getByRole("option", { name: "Phase 3", exact: true }).click();
-  await expect(page.locator(".library-card")).toHaveCount(2);
+  await expect(page.locator(".library-card")).toHaveCount(1);
+});
+
+test("hidden opportunities are absent from pages, search and the sitemap", async ({
+  page,
+  request,
+}) => {
+  const hidden = [
+    "her2-biparatopic-adc",
+    "atm-inhibitor",
+    "enpp1-inhibitor",
+    "cyp11b2-inhibitor",
+  ];
+  for (const id of hidden)
+    expect((await request.get(`/assets/${id}`)).status()).toBe(404);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const id of hidden) expect(sitemap).not.toContain(`/assets/${id}`);
+  await open(page, "/");
+  await expect(page.locator(".editorial-list a")).toHaveCount(3);
+  await page.getByRole("button", { name: "Search site", exact: true }).click();
+  await page.locator("#site-search").getByRole("searchbox").fill("ENPP1");
+  await expect(
+    page.locator("#site-search [data-search-entry]:visible"),
+  ).toHaveCount(0);
 });
 
 test("mobile menu contains navigation and restores focus", async ({

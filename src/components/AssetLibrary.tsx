@@ -73,15 +73,21 @@ export default function AssetLibrary() {
         />
       </div>
       <div className="filter-chips" role="group" aria-label="Therapeutic area">
-        {["All areas", "Oncology", "Cardiovascular"].map((value) => (
-          <button
-            key={value}
-            aria-pressed={value === focus}
-            onClick={() => setFocus(value)}
-          >
-            {value}
-          </button>
-        ))}
+        {["All areas", "Oncology", "Cardiovascular"]
+          .filter(
+            (value) =>
+              value === "All areas" ||
+              assets.some((asset) => asset.focus === value),
+          )
+          .map((value) => (
+            <button
+              key={value}
+              aria-pressed={value === focus}
+              onClick={() => setFocus(value)}
+            >
+              {value}
+            </button>
+          ))}
       </div>
       <p className="library-status" role="status">
         {results.length}{" "}
